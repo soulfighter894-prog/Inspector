@@ -1,0 +1,30 @@
+name: Inspect MangaUp reader bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      reader_url:
+        description: "Public MangaUp reader URL (https://mangaup.ir/manhwa/144/reader/3525)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run read-only inspector
+        run: node inspector.mjs
+        env:
+          TARGET_URL: ${{ inputs.reader_url }}
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangaup-inspection
+          path: inspection.txt
+          if-no-files-found: error
+          retention-days: 7
