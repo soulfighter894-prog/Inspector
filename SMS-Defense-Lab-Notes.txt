@@ -1,0 +1,67 @@
+SMS DEFENSE LAB — PROJECT NOTES
+================================
+
+Purpose
+-------
+This document records the defensive testing scope for the SMS abuse protection
+work. The goal is to evaluate MEDIXA's OTP protections using safe, controlled
+simulation only.
+
+Reference projects in scope
+---------------------------
+1. Promoxy
+2. ChSMSBomber
+
+The third project previously discussed (monsmain-sms) is OUT OF SCOPE.
+
+Important scope and safety boundary
+-----------------------------------
+This file intentionally does not contain target websites, OTP submission URLs,
+API endpoints, request payloads, or instructions for triggering real SMS or
+voice messages. Those details could be directly reused to send unsolicited
+messages.
+
+Deduplication status
+--------------------
+A verified unique service count has NOT been established.
+Previously mentioned API totals were project-author claims and must not be
+treated as independently verified counts. No cross-project endpoint-level
+deduplication has been completed.
+
+Safe test plan
+--------------
+Use a local mock OTP provider or a staging endpoint that cannot send real
+messages. Generate synthetic requests and measure:
+
+- Requests allowed and rejected per test window
+- Per-account / per-phone-number rate limits
+- Per-IP and per-session rate limits
+- Concurrent request handling and race-condition resistance
+- Distributed-pattern detection using synthetic client identities
+- OTP verification attempt limits and lockout behavior
+- Cooldown and recovery behavior
+- Audit-log completeness and alert latency
+
+Recommended report fields
+-------------------------
+- Test case ID
+- Synthetic phone identifier (never a real person's number)
+- Synthetic client/IP label
+- Request count and time window
+- Allowed / blocked counts
+- Rate-limit rule triggered
+- Lockout duration
+- Detection and alert timestamps
+- Result: PASS / FAIL
+- Notes
+
+Implementation note
+-------------------
+Keep the defense independent of a fixed list of websites. Enforce controls at
+the MEDIXA OTP boundary and combine per-identifier, per-IP, per-session, and
+global limits. Use idempotency, cooldowns, abuse scoring, and monitoring.
+Never use real third-party OTP endpoints for load or bombing tests.
+
+Status
+------
+This is a planning note, not a verified inventory of the referenced projects.
