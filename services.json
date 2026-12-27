@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "environment": "test",
+    "max_requests_per_service": 2,
+    "interval_seconds": 120,
+    "max_requests_total": 4
+  },
+  "services": [
+    {
+      "id": "test_site_1",
+      "name": "Test Site 1",
+      "endpoint": "https://test-site-1.example.test/test/otp",
+      "method": "POST",
+      "enabled": false,
+      "environment": "test"
+    },
+    {
+      "id": "test_site_2",
+      "name": "Test Site 2",
+      "endpoint": "https://test-site-2.example.test/test/otp",
+      "method": "POST",
+      "enabled": false,
+      "environment": "test"
+    }
+  ]
+}
