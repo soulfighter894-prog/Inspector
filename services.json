@@ -21,6 +21,15 @@
       "method": "POST",
       "enabled": false,
       "environment": "test"
+    },
+    {
+      "id": "mock_torob_style_otp",
+      "name": "Mock Torob-style OTP validation",
+      "endpoint": "https://test-site-1.example.test/a/phone/send-pin/",
+      "method": "POST",
+      "enabled": false,
+      "environment": "test",
+      "notes": "Synthetic test route only; not connected to Torob or any third-party service."
     }
   ]
 }
