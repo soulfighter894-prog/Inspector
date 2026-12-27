@@ -1,0 +1,2 @@
+https://test-site-1.example.test/api/auth/send
+https://test-site-2.example.test/api/auth/send
