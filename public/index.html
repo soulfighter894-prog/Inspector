@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Inspector | پنل مدیریت</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#24344c;--muted:#93a4bb;--text:#eef4ff;--accent:#42d6b0;--warn:#f2bd61}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#15334a 0,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+    main{max-width:980px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#35d5b0,#167b91);display:grid;place-items:center;color:#071b24;font-weight:900;font-size:20px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+    .pill{border:1px solid #286a61;color:var(--accent);border-radius:99px;padding:8px 12px;font-size:12px;white-space:nowrap}.panel{background:rgba(17,28,46,.92);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 18px 50px #0002}
+    h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 16px}.muted{color:var(--muted);font-size:13px;line-height:1.9}
+    label{display:block;font-size:13px;margin-bottom:9px;color:#cbd8e8}input{width:100%;background:#091321;border:1px solid #30445e;border-radius:11px;padding:13px;color:white;font:inherit;outline:none}input:focus{border-color:var(--accent)}
+    button{border:0;border-radius:11px;padding:12px 18px;background:var(--accent);color:#06251f;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#263950;color:#eaf3ff}button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.status{margin-top:12px;font-size:13px;color:var(--muted);min-height:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.count{font-size:28px;font-weight:800;color:var(--accent);margin-bottom:4px}.list{display:grid;gap:9px}.item{direction:ltr;text-align:left;overflow-wrap:anywhere;background:#0a1524;border:1px solid #263950;padding:12px;border-radius:10px;font:12px/1.7 ui-monospace,monospace;color:#d7e8f7}
+    .notice{border-right:3px solid var(--warn);padding:10px 13px;background:#30271955;color:#f3d9a8;border-radius:8px;font-size:12px;line-height:1.9;margin-top:16px}.hidden{display:none}.foot{color:#71849e;font-size:11px;text-align:center;margin-top:26px}
+    @media(max-width:650px){.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}main{padding:20px 13px 45px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="logo">I</div><div><h1>Inspector</h1><div class="sub">پنل مدیریت فهرست‌های آزمایشی</div></div></div>
+    <div class="pill">Cloudflare · Read only</div>
+  </header>
+
+  <section class="panel" id="login">
+    <h2>ورود مدیر</h2>
+    <p class="muted">توکن مدیریتی Cloudflare را وارد کن. توکن فقط در حافظه همین صفحه استفاده می‌شود و ذخیره نخواهد شد.</p>
+    <label for="token">Admin token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="توکن محرمانه">
+    <div class="actions"><button id="load">ورود و بارگذاری فهرست‌ها</button></div>
+    <div class="status" id="loginStatus" role="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="grid">
+      <div class="panel"><div class="count" id="hostCount">—</div><div class="muted">دامنه مجاز آزمایشی</div></div>
+      <div class="panel"><div class="count" id="serviceCount">—</div><div class="muted">مسیر آزمایشی ثبت‌شده</div></div>
+    </div>
+    <div class="panel"><h2>Allowlist · allowlist.txt</h2><div class="list" id="hosts"></div></div>
+    <div class="panel"><h2>Service list · services.txt</h2><div class="list" id="services"></div></div>
+    <div class="notice">این پنل فقط فایل‌ها را می‌خواند و اعتبارسنجی می‌کند. هیچ درخواست OTP، پیامک یا فراخوانی endpoint انجام نمی‌شود. اگر allowlist خالی یا نامعتبر باشد، بارگذاری با خطا متوقف می‌شود.</div>
+    <div class="actions"><button class="secondary" id="refresh">تازه‌سازی</button><button class="secondary" id="logout">خروج</button></div>
+    <div class="status" id="dashStatus" role="status"></div>
+  </section>
+  <div class="foot">Inspector · Test configuration only</div>
+</main>
+<script>
+  let adminToken = "";
+  const $ = (id) => document.getElementById(id);
+  function showList(target, values) {
+    const root = $(target); root.replaceChildren();
+    for (const value of values) {
+      const item = document.createElement("div");
+      item.className = "item"; item.textContent = value; root.append(item);
+    }
+  }
+  async function loadConfig() {
+    $("loginStatus").textContent = "";
+    $("dashStatus").textContent = "در حال دریافت تنظیمات…";
+    const response = await fetch("/api/config", {headers:{Authorization:"Bearer " + adminToken},cache:"no-store"});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "خطا در دریافت تنظیمات");
+    $("hostCount").textContent = data.counts.allowedHosts;
+    $("serviceCount").textContent = data.counts.services;
+    showList("hosts", data.allowlist);
+    showList("services", data.services.map(item => item.url));
+    $("dashboard").classList.remove("hidden");
+    $("login").classList.add("hidden");
+    $("dashStatus").textContent = "تنظیمات با موفقیت خوانده شد · حالت فقط‌خواندنی";
+  }
+  $("load").addEventListener("click", async () => {
+    adminToken = $("token").value.trim();
+    if (!adminToken) { $("loginStatus").textContent = "توکن را وارد کن."; return; }
+    $("load").disabled = true;
+    try { await loadConfig(); }
+    catch (error) { $("loginStatus").textContent = error.message; adminToken = ""; }
+    finally { $("load").disabled = false; }
+  });
+  $("refresh").addEventListener("click", async () => {
+    try { await loadConfig(); }
+    catch (error) { $("dashStatus").textContent = error.message; }
+  });
+  $("logout").addEventListener("click", () => {
+    adminToken = ""; $("token").value = "";
+    $("dashboard").classList.add("hidden"); $("login").classList.remove("hidden");
+    $("dashStatus").textContent = "";
+  });
+</script>
+</body>
+</html>
