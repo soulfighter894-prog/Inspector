@@ -48,6 +48,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Keep the plain-text source lists private; the Worker reads them through ASSETS internally.
+    if (url.pathname === "/allowlist.txt" || url.pathname === "/services.txt") {
+      return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+    }
+
     if (url.pathname === "/api/health") {
       return json({ ok: true, service: "Inspector", mode: "read-only-test-config" });
     }
