@@ -1,0 +1,9 @@
+{
+  "allowed_hosts": [
+    "test-site-1.example.test",
+    "test-site-2.example.test"
+  ],
+  "https_only": true,
+  "allow_redirects": false,
+  "allow_private_networks": false
+}
